@@ -1,0 +1,14 @@
+workflows:
+  ios-check:
+    name: BoothBerry simulator check
+    instance_type: mac_mini_m2
+    max_build_duration: 15
+    environment:
+      xcode: latest
+    scripts:
+      - name: Compile iPhone simulator build without signing
+        script: |
+          set -eo pipefail
+          xcodebuild -project iOS/BoothBerry.xcodeproj -target BoothBerry -configuration Debug -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO build | tee compile.log
+    artifacts:
+      - compile.log
