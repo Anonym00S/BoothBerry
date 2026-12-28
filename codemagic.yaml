@@ -16,9 +16,19 @@ workflows:
           set -eo pipefail
           xcrun simctl list devices available -j > devices.json
           device=$(python3 - <<'PY'
-          import json
-          pool = json.load(open("devices.json"))["devices"]
-          phones = [(tuple(map(int, os.split(".iOS-")[1].split("-"))), d["name"]=="iPhone 17 Pro Max", d["udid"]) for os, devices in pool.items() if ".iOS-" in os for d in devices if d["name"].startswith("iPhone") and d["isAvailable"]]
+          import json, re
+          with open("devices.json") as source:
+              pool = json.load(source)["devices"]
+          phones = []
+          for runtime, devices in pool.items():
+              if ".iOS-" not in runtime:
+                  continue
+              match = re.search(r"\.iOS-([0-9]+(?:[-.][0-9]+)*)", runtime)
+              version = tuple(map(int, re.split(r"[-.]", match[1]))) if match else ()
+              for device in devices:
+                  name = device.get("name", "")
+                  if name.startswith("iPhone") and device.get("isAvailable", True) and device.get("udid"):
+                      phones.append((version, name == "iPhone 17 Pro Max", device["udid"]))
           if not phones:
               raise SystemExit("No available iPhone simulator")
           print(max(phones)[2])
