@@ -9,6 +9,29 @@ workflows:
       - name: Compile iPhone simulator build without signing
         script: |
           set -eo pipefail
-          xcodebuild -project iOS/BoothBerry.xcodeproj -target BoothBerry -configuration Debug -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO build | tee compile.log
+          xcodebuild -project iOS/BoothBerry.xcodeproj -target BoothBerry -configuration Debug -sdk iphonesimulator CONFIGURATION_BUILD_DIR="$PWD/simulator" CODE_SIGNING_ALLOWED=NO build | tee compile.log
+      - name: Launch BoothBerry and capture the iPhone screen
+        script: |
+          #!/bin/bash
+          set -eo pipefail
+          xcrun simctl list devices available -j > devices.json
+          device=$(python3 - <<'PY'
+          import json
+          pool = json.load(open("devices.json"))["devices"]
+          phones = [(tuple(map(int, os.split(".iOS-")[1].split("-"))), d["name"]=="iPhone 17 Pro Max", d["udid"]) for os, devices in pool.items() if ".iOS-" in os for d in devices if d["name"].startswith("iPhone") and d["isAvailable"]]
+          if not phones:
+              raise SystemExit("No available iPhone simulator")
+          print(max(phones)[2])
+          PY
+          )
+          xcrun simctl bootstatus "$device" -b
+          app="$PWD/simulator/BoothBerry.app"
+          bundle=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")
+          xcrun simctl install "$device" "$app"
+          xcrun simctl launch "$device" "$bundle"
+          sleep 10
+          xcrun simctl io "$device" screenshot BoothBerry.png
+          test -s BoothBerry.png
     artifacts:
+      - BoothBerry.png
       - compile.log
