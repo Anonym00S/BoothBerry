@@ -38,10 +38,16 @@ workflows:
           app="$PWD/simulator/BoothBerry.app"
           bundle=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")
           xcrun simctl install "$device" "$app"
+          xcrun simctl ui "$device" appearance light
           xcrun simctl launch "$device" "$bundle"
           sleep 10
           xcrun simctl io "$device" screenshot BoothBerry.png
           test -s BoothBerry.png
+          xcrun simctl ui "$device" appearance dark
+          sleep 4
+          xcrun simctl io "$device" screenshot BoothBerry-dark.png
+          test -s BoothBerry-dark.png
     artifacts:
       - BoothBerry.png
+      - BoothBerry-dark.png
       - compile.log

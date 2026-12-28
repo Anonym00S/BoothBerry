@@ -17,23 +17,28 @@ struct ProductSales: Identifiable {
 }
 
 struct Home: View {
+    @State private var language = "en"
+    @State private var dark: Bool? = nil
+    private func tr(_ en: String, _ ru: String, _ uk: String) -> String {
+        language == "ru" ? ru : (language == "uk" ? uk : en)
+    }
     @State private var products: [ProductSales] = []
     @State private var showReport = false
     @State private var market = ""
     var body: some View {
         NavigationStack {
-            Register(products: $products, market: $market)
-                .navigationTitle("Market register")
+            Register(products: $products, market: $market, language: $language, dark: $dark)
+                .navigationTitle(tr("Market register", "Касса ярмарки", "Каса ярмарку"))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
-                    Button("Insights", systemImage: "chart.bar.fill") { showReport = true }
+                    Button(tr("Insights", "Аналитика", "Аналітика"), systemImage: "chart.bar.fill") { showReport = true }
                 }
                 .sheet(isPresented: $showReport) {
                     NavigationStack {
                         List {
-                            Section("Revenue by product · USD") {
+                            Section(tr("Revenue by product · USD", "Выручка по товарам · USD", "Виторг за товарами · USD")) {
                                 if products.isEmpty {
-                                    Text("Add products in Market & stock.")
+                                    Text(tr("Add products in Market & stock.", "Добавь товары на вкладке «Склад».", "Додай товари на вкладці «Склад»."))
                                 } else {
                                     Chart(products.prefix(8).map { $0 }) { p in
                                         BarMark(x: .value("Revenue", Double(p.revenue)/100),
@@ -42,33 +47,35 @@ struct Home: View {
                                     }.frame(height: CGFloat(max(160, min(8, products.count) * 44)))
                                 }
                             }
-                            Section("All products") {
+                            Section(tr("All products", "Все товары", "Усі товари")) {
                                 ForEach(products) { p in
                                     HStack {
                                         VStack(alignment: .leading) {
                                             Text(p.name)
-                                            Text(String(p.count) + " sold").font(.caption)
+                                            Text(String(p.count) + tr(" sold", " продано", " продано")).font(.caption)
                                         }
                                         Spacer()
                                         Text(Double(p.revenue)/100, format: .currency(code: "USD"))
                                     }
                                 }
                             }
-                            Section("Privacy") {
-                                Text("Market data stays in the app on this device and may be included in device backups. No analytics, tracking or developer servers. You choose when to export and where to share files. New market replaces the current data. Uninstalling removes local app data. Exported files must be deleted separately.")
+                            Section(tr("Privacy", "Конфиденциальность", "Конфіденційність")) {
+                                Text(tr("Market data stays in the app on this device and may be included in device backups. No analytics, tracking or developer servers. You choose when to export and where to share files. New market replaces the current data. Uninstalling removes local app data. Exported files must be deleted separately.", "Данные хранятся на устройстве и могут попасть в резервную копию. Нет отслеживания или передачи на сервер разработчика. Новая ярмарка заменяет старую. Удаление приложения стирает локальные данные. Экспортированные файлы удаляются отдельно.", "Дані зберігаються на пристрої та можуть потрапити до резервної копії. Немає відстеження або передачі на сервер розробника. Новий ярмарок замінює попередній. Видалення застосунку стирає локальні дані. Експортовані файли видаляються окремо."))
                             }
                         }
                         .navigationTitle(market)
-                        .toolbar { Button("Done") { showReport = false } }
+                        .toolbar { Button(tr("Done", "Готово", "Готово")) { showReport = false } }
                     }
                 }
-        }
+        }.preferredColorScheme(dark.map { $0 ? ColorScheme.dark : ColorScheme.light })
     }
 }
 
 struct Register: UIViewRepresentable {
     @Binding var products: [ProductSales]
     @Binding var market: String
+    @Binding var language: String
+    @Binding var dark: Bool?
     func makeCoordinator() -> Bridge { Bridge(parent: self) }
     func makeUIView(context: Context) -> WKWebView {
         let bridge = context.coordinator
@@ -124,6 +131,8 @@ struct Register: UIViewRepresentable {
                         guard let name = item[0] as? String, let price = item[1] as? Int else { continue }
                         rows.append(ProductSales(id: i, name: name, count: counts[i], revenue: price * counts[i]))
                     }
+                    parent.language = d["language"] as? String ?? "en"
+                    parent.dark = d["dark"] as? Bool
                     parent.products = rows.sorted { $0.revenue > $1.revenue }
                     parent.market = d["name"] as? String ?? "Market"
                 }
@@ -135,8 +144,8 @@ struct Register: UIViewRepresentable {
         func webView(_ webView: WKWebView, runJavaScriptConfirmPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping (Bool) -> Void) {
             guard let root = webView.window?.rootViewController else { completionHandler(false); return }
             let dialog = UIAlertController(title: "BoothBerry", message: message, preferredStyle: .alert)
-            dialog.addAction(UIAlertAction(title:"Cancel", style:.cancel) { _ in completionHandler(false) })
-            dialog.addAction(UIAlertAction(title:"Continue", style:.destructive) { _ in completionHandler(true) })
+            dialog.addAction(UIAlertAction(title: parent.language == "ru" ? "Отмена" : (parent.language == "uk" ? "Скасувати" : "Cancel"), style:.cancel) { _ in completionHandler(false) })
+            dialog.addAction(UIAlertAction(title: parent.language == "ru" ? "Продолжить" : (parent.language == "uk" ? "Продовжити" : "Continue"), style:.destructive) { _ in completionHandler(true) })
             root.present(dialog, animated:true)
         }
         func webView(_ webView: WKWebView, runJavaScriptAlertPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping () -> Void) {

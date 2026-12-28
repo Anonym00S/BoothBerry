@@ -4,10 +4,10 @@ Keywords: craft,fair,booth,inventory,vendor,pop-up,profit,offline,orders,stall,a
 Description:
 Keep track of your booth from the first sale to pack-up. Add products, enter your event costs and record multi-item orders even without a signal. See remaining stock and estimated profit after product costs, event expenses and card fees. Open Insights to compare product revenue. Share a CSV report or save a backup to Files.
 
-One market at a time. Back up before replacing your market. English and USD. The app records payments collected separately. It does not process payments or calculate taxes.
+One market at a time. Back up before replacing your market. English, Russian and Ukrainian interface. USD. CSV headers in English. The app records payments collected separately. It does not process payments or calculate taxes.
 
 Review notes:
-No login required. The app opens with sample stock and orders. Add two products and tap Record sale. Open Insights for the native revenue chart. Use Sales report to export a CSV or undo the last sale. Backup shares a JSON file. New market clears the current example after confirmation. Restore lets you select a previously saved file.
+No login required. The app opens with sample stock and orders. Add two products and tap Record sale. Open Insights for the native revenue chart. Use Report to export a CSV or undo the last sale. Under Settings, Backup shares a JSON file. New market clears the current example after confirmation. Restore lets you select a previously saved file.
 
 Privacy draft for publisher review:
 BoothBerry keeps your inventory, market settings and orders in local app storage. The developer receives no transaction data through the app. The app uses no analytics or advertising services. Device backups may include local data. You control file exports and their destinations. Starting a new market replaces the current record. Deleting the app removes its local records. Delete exported copies separately. Add the publisher name, effective date, support contact and applicable support-message retention practices before publishing.
